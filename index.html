@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mamma & Papa — The Family Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sapphire-dark: #070B19;
+            --sapphire-rich: #0F1632;
+            --luxury-gold: #E5BA73;
+            --gold-glow: rgba(229, 186, 115, 0.4);
+            --gold-text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.8), 0px 0px 10px rgba(229, 186, 115, 0.3);
+            --soft-ivory: #F5F5F7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--sapphire-dark), var(--sapphire-rich));
+            color: var(--soft-ivory);
+            min-height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 35px 20px;
+            text-align: center;
+            background: rgba(15, 22, 50, 0.5);
+            border-radius: 24px;
+            border: 1px solid rgba(229, 186, 115, 0.15);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 480px;
+            position: relative;
+        }
+
+        /* Pure Display none/flex states to eliminate click obstruction layout traps */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex !important;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.1rem;
+            font-weight: 600;
+            color: var(--luxury-gold);
+            text-shadow: var(--gold-text-shadow);
+            margin-bottom: 25px;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+        }
+
+        p.welcome-text {
+            font-size: 1.05rem;
+            color: var(--soft-ivory);
+            opacity: 0.9;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .game-meta {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-style: italic;
+            color: var(--luxury-gold);
+            text-shadow: var(--gold-text-shadow);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin: 25px 0;
+        }
+
+        .option-card {
+            background: rgba(7, 11, 25, 0.7);
+            border: 1px solid rgba(229, 186, 115, 0.2);
+            padding: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--soft-ivory);
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            user-select: none;
+        }
+
+        .option-card:hover {
+            border-color: var(--luxury-gold);
+            box-shadow: 0 0 15px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            background: linear-gradient(135deg, #E5BA73, #C49B55) !important;
+            color: var(--sapphire-dark) !important;
+            border-color: var(--luxury-gold) !important;
+            font-weight: 600;
+            box-shadow: 0 0 25px var(--gold-glow);
+        }
+
+        .btn-main {
+            font-family: 'Montserrat', sans-serif;
+            background: transparent;
+            border: 1px solid var(--luxury-gold);
+            color: var(--luxury-gold);
+            text-shadow: var(--gold-text-shadow);
+            padding: 14px 45px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.4s ease;
+            margin-top: 15px;
+            box-shadow: 0 0 10px rgba(229, 186, 115, 0.1);
+            user-select: none;
+        }
+
+        .btn-main:hover {
+            background: var(--luxury-gold);
+            color: var(--sapphire-dark);
+            text-shadow: none;
+            box-shadow: 0 0 20px var(--gold-glow);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 6px;
+            max-width: 100%;
+            overflow-x: auto;
+            padding: 5px;
+            margin-top: 30px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: rgba(245, 245, 247, 0.2);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .dot.active {
+            background: var(--luxury-gold);
+            transform: scale(1.3);
+            box-shadow: 0 0 8px var(--luxury-gold);
+        }
+
+        .loader {
+            border: 2px solid rgba(229, 186, 115, 0.1);
+            border-top: 2px solid var(--luxury-gold);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <form id="parents-form" action="https://formspree.io/f/maqkkora" method="POST" style="display: none;">
+        <input type="text" name="Question_01" id="form-q1">
+        <input type="text" name="Question_02" id="form-q2">
+        <input type="text" name="Question_03" id="form-q3">
+        <input type="text" name="Question_04" id="form-q4">
+        <input type="text" name="Question_05" id="form-q5">
+        <input type="text" name="Question_06" id="form-q6">
+        <input type="text" name="Question_07" id="form-q7">
+        <input type="text" name="Question_08" id="form-q8">
+        <input type="text" name="Question_09" id="form-q9">
+        <input type="text" name="Question_10" id="form-q10">
+        <input type="text" name="Question_11" id="form-q11">
+        <input type="text" name="Question_12" id="form-q12">
+        <input type="text" name="Question_13" id="form-q13">
+        <input type="text" name="Question_14" id="form-q14">
+    </form>
+
+    <div class="container">
+        
+        <div class="screen active" id="screen-0">
+            <div class="game-meta">Family Game Time</div>
+            <h1>Welcome Mamma & Papa</h1>
+            <p class="welcome-text">This is a special game for you, made by Mosa! Let's see who knows who better in our house. 14 fun questions about your daily habits. Sit together, select honestly, and have fun!</p>
+            <button class="btn-main nav-btn">Start Game</button>
+        </div>
+
+        <div class="screen" id="screen-1">
+            <div class="game-meta">Sawaal 01</div>
+            <h1 class="q-text">Agar bacho ko koi expensive gift ya surprise dena ho, to pehle plan kaun banata hai? 🎁</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="1" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="1" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="1" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-2">
+            <div class="game-meta">Sawaal 02</div>
+            <h1 class="q-text">Dono mein se aakhir purani baatein, tareekhein aur rishtedaaron ke naam zyada kis ko yaad rehte hain? 🧠</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="2" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="2" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="2" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-3">
+            <div class="game-meta">Sawaal 03</div>
+            <h1 class="q-text">Agar ghar mein koi ahem cheez gum ho jaye (jaise chashma, keys, ya papers), to dhoond kar nikalne mein expert kaun hai? 🔍</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="3" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="3" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="3" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-4">
+            <div class="game-meta">Sawaal 04</div>
+            <h1 class="q-text">Phone par aane wali lambi aur boring calls ko jaldi katne ya bahana banane mein zyada mahir kaun hai? 🤫</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="4" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="4" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="4" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-5">
+            <div class="game-meta">Sawaal 05</div>
+            <h1 class="q-text">Dono mein se subah uthte hi sab se pehle apna mobile phone kaun check karta hai? 📱</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="5" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="5" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="5" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-6">
+            <div class="game-meta">Sawaal 06</div>
+            <h1 class="q-text">Agar bacho ke bachpan ki koi shararat ya mazaqia qissa sunana ho, to sab se zyada details ke sath kaun sunata hai? 🗣️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="6" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="6" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="6" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-7">
+            <div class="game-meta">Sawaal 07</div>
+            <h1 class="q-text">Shopping karte waqt agar kisi cheez ki qeemat kam karwani ho (bargaining), to dono mein se kaun behtar kar sakta hai? 🏷️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="7" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="7" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="7" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-8">
+            <div class="game-meta">Sawaal 08</div>
+            <h1 class="q-text">Bimari mein sab se zyada nakhre kaun dikhata hai aur choti si takleef ko bada aafat kaun banata hai? 🤒</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="8" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="8" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="8" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-9">
+            <div class="game-meta">Sawaal 09</div>
+            <h1 class="q-text">Agar koi nayi dish ya naya fruit pehli baar ghar aaye, to usay try karne mein sab se pehle jhijhak kis ko hoti hai? 🍽️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="9" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="9" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="9" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-10">
+            <div class="game-meta">Sawaal 10</div>
+            <h1 class="q-text">Facebook ya WhatsApp par aane wali har jhooti khabar (Fake News) par fauran yakeen kaun kar leta hai? ✉️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="10" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="10" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="10" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-11">
+            <div class="game-meta">Sawaal 11</div>
+            <h1 class="q-text">Agar bacho ke liye kapde pasand karne hon, to dono mein se zyada acha aur modern taste kis ka hota hai? 👔</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="11" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="11" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="11" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-12">
+            <div class="game-meta">Sawaal 12</div>
+            <h1 class="q-text">Ghar ke ahem aur bade maslon par jab dono baithte hain, to zyada aqalmand aur solid mashwara kis ka hota hai? 📖</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="12" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="12" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="12" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-13">
+            <div class="game-meta">Sawaal 13</div>
+            <h1 class="q-text">Dono mein se dil ka zyada naram aur jazbaati kaun hai, jo upar se jitna bhi sakht dikhay par andar se fauran pighal jata hai? ❤️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="13" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="13" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="13" data-ans="None">None</div>
+            </div>
+            <button class="btn-main nav-btn">Agla Sawaal</button>
+        </div>
+
+        <div class="screen" id="screen-14">
+            <div class="game-meta">Sawaal 14</div>
+            <h1 class="q-text">Mosa ke future aur uski parhai/career ko le kar sab se zyada khamosh fikar kis ko rehti hai? 🥺</h1>
+            <div class="options-grid">
+                <div class="option-card" data-q="14" data-ans="Mamma">Mamma</div>
+                <div class="option-card" data-q="14" data-ans="Papa">Papa</div>
+                <div class="option-card" data-q="14" data-ans="None">None</div>
+            </div>
+            <button class="btn-main" id="final-submit-btn">Finish & Send</button>
+            <div class="loader" id="submission-loader"></div>
+        </div>
+
+        <div class="screen" id="screen-15">
+            <div class="game-meta">Answers Saved 🔒</div>
+            <h1>Thank You For Participating!</h1>
+            <p class="welcome-text" style="margin-bottom: 0;">Aap dono ke saare answers Mosa ke paas pohnch gaye hain. Thank you itna acha time spend karne ke liye. You both are the best! 🌌✨</p>
+        </div>
+
+        <div class="progress-bar" id="game-progress-bar" style="display:none;"></div>
+
+    </div>
+
+    <script>
+        // Use an isolated execution scope to protect event loop mapping
+        (function() {
+            let activeIndex = 0;
+            let recordedAnswers = {};
+            const trackerBar = document.getElementById('game-progress-bar');
+
+            // Construct progress elements programmatically
+            for (let i = 1; i <= 14; i++) {
+                let segmentNode = document.createElement('div');
+                segmentNode.classList.add('dot');
+                segmentNode.id = `step-dot-${i}`;
+                trackerBar.appendChild(segmentNode);
+            }
+
+            // Secure programmatic event binding across option nodes
+            document.querySelectorAll('.option-card').forEach(function(card) {
+                card.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const qNum = this.getAttribute('data-q');
+                    const valueSelection = this.getAttribute('data-ans');
+                    const parentScope = document.getElementById(`screen-${qNum}`);
+
+                    if (parentScope) {
+                        parentScope.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    }
+
+                    this.classList.add('selected');
+                    const headingText = parentScope ? parentScope.querySelector('.q-text').innerText : `Question ${qNum}`;
+                    
+                    recordedAnswers[qNum] = `[${valueSelection}] for "${headingText}"`;
+                });
+            });
+
+            // Master shifting engine using class mutations safely
+            function progressToNextLayout() {
+                if (activeIndex >= 1 && activeIndex <= 14) {
+                    if (!recordedAnswers[activeIndex]) {
+                        alert("Ahan! Pehle koi aik option select karein! 🤎");
+                        return;
+                    }
+                }
+
+                const currentContainer = document.getElementById(`screen-${activeIndex}`);
+                if (currentContainer) currentContainer.classList.remove('active');
+
+                activeIndex++;
+
+                const targetContainer = document.getElementById(`screen-${activeIndex}`);
+                if (targetContainer) targetContainer.classList.add('active');
+
+                // Sync UI tracking nodes
+                if (activeIndex >= 1 && activeIndex <= 14) {
+                    trackerBar.style.display = 'flex';
+                    document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+                    const targetDot = document.getElementById(`step-dot-${activeIndex}`);
+                    if (targetDot) targetDot.classList.add('active');
+                } else {
+                    trackerBar.style.display = 'none';
+                }
+            }
+
+            // Bind layout triggers directly through event listeners
+            document.querySelectorAll('.nav-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    progressToNextLayout();
+                });
+            });
+
+            // Final Payload Transmission
+            const submitTrigger = document.getE
